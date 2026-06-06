@@ -1,0 +1,845 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@layer base {
+  /* Arena palette as "R G B" channel triplets so Tailwind opacity modifiers
+     (bg-arena-primary/20) keep working. Light = original brand values. */
+  :root {
+    --arena-bg: 245 240 235;
+    --arena-bg-light: 237 232 225;
+    --arena-card: 255 255 255;
+    --arena-card-hover: 249 246 242;
+    --arena-primary: 91 79 207;
+    --arena-primary-dark: 74 63 181;
+    --arena-primary-light: 123 111 224;
+    --arena-accent: 232 165 0;
+    --arena-accent-light: 255 201 64;
+    --arena-danger: 220 38 38;
+    --arena-text: 26 26 26;
+    --arena-text-bright: 0 0 0;
+    --arena-muted: 107 114 128;
+    --arena-muted-light: 156 163 175;
+    --arena-success: 5 150 105;
+    --arena-border: 26 26 26;
+    --arena-border-light: 212 208 200;
+  }
+
+  /* Dark theme: warm charcoal that keeps the editorial/cream brand feel.
+     Primary/accent shift one step lighter for contrast on dark surfaces. */
+  .dark {
+    --arena-bg: 21 18 14;
+    --arena-bg-light: 28 24 19;
+    --arena-card: 34 30 24;
+    --arena-card-hover: 42 37 30;
+    --arena-primary: 123 111 224;
+    --arena-primary-dark: 91 79 207;
+    --arena-primary-light: 154 144 234;
+    --arena-accent: 240 180 41;
+    --arena-accent-light: 255 201 64;
+    --arena-danger: 239 68 68;
+    --arena-text: 234 229 222;
+    --arena-text-bright: 255 255 255;
+    --arena-muted: 168 162 158;
+    --arena-muted-light: 120 113 108;
+    --arena-success: 16 185 129;
+    --arena-border: 232 227 220;
+    --arena-border-light: 55 50 43;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Text fields default to the theme surface — browser default inputs are white,
+     which breaks dark mode anywhere a bg-* class wasn't set explicitly. Utility
+     classes on specific inputs still win (Tailwind utilities beat base styles). */
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+  select,
+  textarea {
+    @apply bg-arena-card text-arena-text;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-arena-muted-light;
+  }
+
+  body {
+    @apply bg-arena-bg text-arena-text antialiased font-sans;
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: grid-drift 20s linear infinite;
+  }
+
+  .dark body {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  }
+
+  @keyframes grid-drift {
+    0%   { background-position: 0 0, 0 0; }
+    100% { background-position: 40px 40px, 40px 40px; }
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-arena-bg;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-arena-border-light rounded-full;
+  }
+
+  ::selection {
+    @apply bg-arena-primary/20 text-arena-text-bright;
+  }
+}
+
+@layer components {
+  /* ---- Auth page effects ---- */
+  .auth-card {
+    @apply bg-arena-card/95 backdrop-blur-sm border border-arena-border-light rounded-2xl p-8 shadow-arena-lg relative overflow-hidden;
+  }
+
+  .auth-card::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 1rem;
+    padding: 1.5px;
+    background: linear-gradient(
+      135deg,
+      rgba(91, 79, 207, 0.4),
+      transparent 40%,
+      transparent 60%,
+      rgba(232, 165, 0, 0.3)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    animation: shimmer 4s linear infinite;
+    background-size: 200% 200%;
+  }
+
+  .auth-input-focus {
+    @apply relative;
+  }
+
+  .auth-input-focus::after {
+    content: "";
+    @apply absolute left-0 bottom-0 h-0.5 w-0 bg-arena-primary rounded-full;
+    transition: width 0.3s ease;
+  }
+
+  .auth-input-focus:focus-within::after {
+    @apply w-full;
+  }
+
+  .auth-error {
+    @apply bg-arena-danger/10 border border-arena-danger/30 text-arena-danger rounded-xl px-4 py-3 text-sm;
+    animation: slideDown 0.3s ease-out forwards;
+  }
+
+  .auth-floating-shape {
+    @apply absolute rounded-full pointer-events-none;
+  }
+
+  /* Auth panel gradient */
+  .auth-panel-bg {
+    background: linear-gradient(135deg, #4A3FB5 0%, #5B4FCF 40%, #7B6FE0 100%);
+  }
+
+  /* Stagger animation delays for form fields */
+  .auth-stagger-1 { animation-delay: 0.1s; }
+  .auth-stagger-2 { animation-delay: 0.2s; }
+  .auth-stagger-3 { animation-delay: 0.3s; }
+  .auth-stagger-4 { animation-delay: 0.4s; }
+  .auth-stagger-5 { animation-delay: 0.5s; }
+  .auth-stagger-6 { animation-delay: 0.6s; }
+  .auth-stagger-7 { animation-delay: 0.7s; }
+
+  .page-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
+  }
+
+  .page-title {
+    @apply text-2xl sm:text-3xl font-bold text-arena-text font-display mb-2;
+  }
+
+  .page-subtitle {
+    @apply text-arena-muted mb-8;
+  }
+
+  .gradient-text {
+    @apply text-arena-primary;
+  }
+
+  .gradient-text-amber {
+    @apply text-arena-accent;
+  }
+
+  .glow-border {
+    @apply border-2 border-arena-primary;
+  }
+
+  .glass {
+    @apply bg-arena-card border border-arena-border;
+  }
+
+  .glass-strong {
+    @apply bg-arena-card border border-arena-border;
+  }
+
+  /* ---- Agent card effects ---- */
+  .agent-card {
+    @apply bg-arena-card border border-arena-border-light rounded-xl p-5 shadow-arena-sm relative;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .agent-card:hover {
+    @apply shadow-arena-lg border-arena-primary/40;
+    transform: translateY(-2px);
+  }
+
+  /* Win rate ring (conic-gradient) */
+  .stat-ring {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .stat-ring:hover {
+    transform: scale(1.05);
+  }
+
+  .stat-ring-inner {
+    @apply bg-arena-card rounded-full flex items-center justify-center;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.06);
+  }
+
+  /* ---- Dashboard effects ---- */
+  .dash-stat {
+    @apply rounded-2xl p-5 relative overflow-hidden;
+    background: rgb(var(--arena-card) / 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--arena-border-light) / 0.45);
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.04),
+      0 4px 12px rgba(0, 0, 0, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .dash-stat:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.07),
+      0 8px 24px rgba(0, 0, 0, 0.04),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    border-color: rgb(var(--arena-primary) / 0.2);
+  }
+  .dark .dash-stat {
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.3),
+      0 4px 12px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .dark .dash-stat:hover {
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.4),
+      0 8px 24px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .dash-stat-accent {
+    @apply absolute top-0 left-0 w-1 h-full rounded-l-2xl;
+  }
+
+  .dash-hero {
+    @apply relative rounded-2xl overflow-hidden;
+    background: linear-gradient(135deg, rgb(var(--arena-primary) / 0.07) 0%, rgb(var(--arena-card) / 0.5) 50%, rgb(var(--arena-accent) / 0.05) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--arena-border-light) / 0.4);
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.04),
+      0 8px 32px rgba(91, 79, 207, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  }
+  .dark .dash-hero {
+    box-shadow:
+      0 4px 20px rgba(0, 0, 0, 0.3),
+      0 8px 32px rgba(91, 79, 207, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+
+  .dash-hero-orb {
+    @apply absolute rounded-full pointer-events-none;
+    filter: blur(40px);
+  }
+
+  /* Pulsing live dot */
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.8); }
+  }
+  .live-dot::after {
+    content: "";
+    @apply absolute inset-0 rounded-full bg-arena-success;
+    animation: livePulse 2s ease-in-out infinite;
+  }
+
+  /* Timeline connector */
+  .timeline-dot {
+    @apply w-2 h-2 rounded-full shrink-0 relative z-10;
+  }
+  .timeline-line {
+    @apply absolute left-[3px] top-4 bottom-0 w-0.5 bg-arena-border-light/60;
+  }
+
+  /* ---- Match card effects ---- */
+  .match-card {
+    @apply bg-arena-card border border-arena-border-light rounded-xl shadow-arena-sm relative overflow-hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .match-card::before {
+    content: "";
+    @apply absolute top-0 left-0 right-0 h-[3px];
+  }
+
+  .match-card:hover {
+    @apply shadow-arena-lg border-arena-primary/40;
+    transform: translateY(-2px);
+  }
+
+  .match-card--active::before {
+    @apply bg-arena-success;
+  }
+  .match-card--completed::before {
+    @apply bg-arena-muted/40;
+  }
+  .match-card--pending::before {
+    background-color: #F59E0B;
+  }
+  .match-card--cancelled::before,
+  .match-card--error::before {
+    @apply bg-arena-danger;
+  }
+
+  /* Scroll-triggered animation classes */
+  .animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+
+  .animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .animate-on-scroll-delay-1 {
+    transition-delay: 0.1s;
+  }
+  .animate-on-scroll-delay-2 {
+    transition-delay: 0.2s;
+  }
+  .animate-on-scroll-delay-3 {
+    transition-delay: 0.3s;
+  }
+  .animate-on-scroll-delay-4 {
+    transition-delay: 0.4s;
+  }
+
+  /* ---- Matchmaking effects ---- */
+  .radar-scan {
+    @apply relative;
+  }
+  .radar-scan::before {
+    content: "";
+    @apply absolute inset-0 rounded-full;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0%,
+      rgba(91, 79, 207, 0.3) 25%,
+      transparent 50%
+    );
+    animation: radarSpin 2s linear infinite;
+  }
+  @keyframes radarSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  .glow-border-active {
+    @apply relative;
+    box-shadow: 0 0 0 1px rgba(91, 79, 207, 0.3);
+    animation: glowBorderPulse 2s ease-in-out infinite;
+  }
+  @keyframes glowBorderPulse {
+    0%, 100% { box-shadow: 0 0 0 1px rgba(91, 79, 207, 0.2), 0 0 8px rgba(91, 79, 207, 0); }
+    50% { box-shadow: 0 0 0 2px rgba(91, 79, 207, 0.4), 0 0 20px rgba(91, 79, 207, 0.1); }
+  }
+
+  .live-card-border {
+    @apply relative overflow-hidden;
+  }
+  .live-card-border::before {
+    content: "";
+    @apply absolute inset-0 rounded-xl pointer-events-none;
+    border: 2px solid transparent;
+    background: linear-gradient(135deg, rgba(5,150,105,0.4), transparent 40%, transparent 60%, rgba(5,150,105,0.3)) border-box;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: shimmer 3s linear infinite;
+    background-size: 200% 200%;
+  }
+
+  @keyframes dotPulse {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+  }
+  .dot-pulse span:nth-child(1) { animation: dotPulse 1.4s infinite 0s; }
+  .dot-pulse span:nth-child(2) { animation: dotPulse 1.4s infinite 0.2s; }
+  .dot-pulse span:nth-child(3) { animation: dotPulse 1.4s infinite 0.4s; }
+
+  /* ---- Dashboard glass cards ---- */
+  .dash-glass-card {
+    background: rgb(var(--arena-card) / 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgb(var(--arena-border-light) / 0.4);
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.04),
+      0 4px 16px rgba(0, 0, 0, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .dash-glass-card:hover {
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.06),
+      0 4px 12px rgba(0, 0, 0, 0.03),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transform: translateY(-2px);
+    border-color: rgb(var(--arena-primary) / 0.2);
+  }
+  .dark .dash-glass-card {
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.3),
+      0 4px 16px rgba(0, 0, 0, 0.2),
+      inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .dark .dash-glass-card:hover {
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.4),
+      0 4px 12px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  /* Idle status pulse */
+  @keyframes idlePulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .idle-pulse {
+    animation: idlePulse 2.5s ease-in-out infinite;
+  }
+
+  /* ---- Skeleton shimmer ---- */
+  @keyframes skeletonShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgb(var(--arena-border-light) / 0.15) 25%,
+      rgb(var(--arena-border-light) / 0.35) 50%,
+      rgb(var(--arena-border-light) / 0.15) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.8s ease-in-out infinite;
+    border-radius: 0.5rem;
+  }
+
+  /* ---- Match card enhanced hover ---- */
+  .match-card-enhanced {
+    @apply bg-arena-card rounded-xl shadow-arena-sm relative;
+    border: 1.5px solid rgb(var(--arena-border-light));
+    transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .match-card-enhanced:hover {
+    @apply shadow-arena-lg;
+    transform: translateY(-3px);
+    border-color: rgba(91, 79, 207, 0.3);
+  }
+  .match-card-enhanced--active {
+    border-color: rgba(5, 150, 105, 0.5);
+  }
+  .match-card-enhanced--completed {
+    border-color: rgba(156, 163, 175, 0.4);
+  }
+  .match-card-enhanced--pending {
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+  .match-card-enhanced--cancelled,
+  .match-card-enhanced--error {
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+
+  /* ELO comparison bar */
+  .elo-bar-track {
+    @apply h-2 rounded-full overflow-hidden;
+    background: rgb(var(--arena-border-light) / 0.2);
+  }
+  .elo-bar-fill {
+    @apply h-full rounded-full;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ---- Poker animations ---- */
+  @keyframes pokerDealIn {
+    0% { opacity: 0; transform: translateY(-30px) scale(0.8); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .poker-deal-in {
+    animation: pokerDealIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes pokerFlipIn {
+    0% { opacity: 0; transform: rotateY(90deg) scale(0.9); }
+    50% { opacity: 1; transform: rotateY(-5deg) scale(1.02); }
+    100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+  }
+  .poker-flip-in {
+    animation: pokerFlipIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+    perspective: 400px;
+  }
+
+  @keyframes pokerChipPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.3); }
+    50% { transform: scale(1.05); box-shadow: 0 0 12px 4px rgba(251, 191, 36, 0.2); }
+  }
+  .poker-pot-pulse {
+    animation: pokerChipPulse 1.5s ease-in-out;
+  }
+
+  @keyframes pokerWinnerGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    50% { box-shadow: 0 0 20px 6px rgba(251, 191, 36, 0.3); }
+  }
+  .poker-winner-glow {
+    animation: pokerWinnerGlow 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pokerSlideUp {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .poker-slide-up {
+    animation: pokerSlideUp 0.3s ease-out both;
+  }
+
+  .poker-card-highlight {
+    box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.5);
+    border: 2px solid rgba(251, 191, 36, 0.6);
+    border-radius: 0.5rem;
+  }
+
+  @keyframes seatActivePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.4); }
+    50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+  }
+  .poker-seat-active {
+    animation: seatActivePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes playerEliminated {
+    0% { filter: grayscale(0); opacity: 1; }
+    100% { filter: grayscale(1); opacity: 0.25; }
+  }
+  .poker-eliminated {
+    animation: playerEliminated 0.8s ease-out forwards;
+  }
+
+  /* ---- Poker community card deal ---- */
+  @keyframes pokerCommunityDeal {
+    0% { opacity: 0; transform: translateY(-20px) rotateY(90deg) scale(0.6); }
+    60% { opacity: 1; transform: translateY(0) rotateY(-10deg) scale(1.05); }
+    100% { opacity: 1; transform: translateY(0) rotateY(0deg) scale(1); }
+  }
+  .poker-community-deal {
+    animation: pokerCommunityDeal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    perspective: 600px;
+  }
+
+  /* ---- Poker pot collect animation ---- */
+  @keyframes pokerPotCollect {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.15); }
+    60% { transform: scale(0.95); }
+    100% { transform: scale(1); }
+  }
+  .poker-pot-collect {
+    animation: pokerPotCollect 0.6s ease-out;
+  }
+
+  /* ---- Poker action badge pop ---- */
+  @keyframes pokerActionPop {
+    0% { opacity: 0; transform: scale(0.5) translateY(8px); }
+    60% { opacity: 1; transform: scale(1.1) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .poker-action-pop {
+    animation: pokerActionPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* ---- Poker card hover lift ---- */
+  .poker-card-lift {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .poker-card-lift:hover {
+    transform: translateY(-4px) scale(1.03);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  }
+
+  /* ---- Poker chip toss ---- */
+  @keyframes pokerChipToss {
+    0% { opacity: 0; transform: translateY(20px) scale(0.7); }
+    50% { opacity: 1; transform: translateY(-4px) scale(1.05); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .poker-chip-toss {
+    animation: pokerChipToss 0.4s ease-out both;
+  }
+
+  /* ---- Poker street transition ---- */
+  @keyframes pokerStreetFlash {
+    0% { background-color: rgba(251, 191, 36, 0.15); }
+    100% { background-color: transparent; }
+  }
+  .poker-street-flash {
+    animation: pokerStreetFlash 1s ease-out;
+  }
+
+  /* ---- Staggered deal delay helpers ---- */
+  .poker-deal-delay-1 { animation-delay: 0.1s; }
+  .poker-deal-delay-2 { animation-delay: 0.2s; }
+  .poker-deal-delay-3 { animation-delay: 0.3s; }
+  .poker-deal-delay-4 { animation-delay: 0.4s; }
+  .poker-deal-delay-5 { animation-delay: 0.5s; }
+}
+
+/* ── Agent sprite animation (3x3 spritesheet) ── */
+@keyframes sprite-cycle {
+  0%      { background-position: 0%    0%; }
+  11.11%  { background-position: 50%   0%; }
+  22.22%  { background-position: 100%  0%; }
+  33.33%  { background-position: 0%    50%; }
+  44.44%  { background-position: 50%   50%; }
+  55.55%  { background-position: 100%  50%; }
+  66.66%  { background-position: 0%    100%; }
+  77.77%  { background-position: 50%   100%; }
+  88.88%  { background-position: 100%  100%; }
+  100%    { background-position: 0%    0%; }
+}
+.agent-sprite {
+  background-size: 300% 300%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  animation: sprite-cycle 1.8s steps(1) infinite;
+}
+
+/* ── Poker casino chip buttons ── */
+.poker-chip-btn {
+  padding: 8px 22px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.poker-chip-btn:active {
+  transform: translateY(1px);
+  box-shadow: none !important;
+}
+@media (min-width: 640px) {
+  .poker-chip-btn {
+    padding: 10px 28px;
+    font-size: 12px;
+  }
+}
+
+/* Fold — dark grey */
+.poker-chip-fold {
+  background: linear-gradient(to bottom, #5a5a5a, #3a3a3a);
+  border-color: #6e6e6e;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.poker-chip-fold:hover {
+  background: linear-gradient(to bottom, #6a6a6a, #484848);
+}
+
+/* Check — cool blue */
+.poker-chip-check {
+  background: linear-gradient(to bottom, #2e6ea6, #1b4d78);
+  border-color: #4a90c4;
+  box-shadow: 0 3px 6px rgba(27, 77, 120, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.poker-chip-check:hover {
+  background: linear-gradient(to bottom, #3a80bb, #245d8a);
+}
+
+/* Call — casino green */
+.poker-chip-call {
+  background: linear-gradient(to bottom, #1a8a4a, #0e5e30);
+  border-color: #2aad62;
+  box-shadow: 0 3px 6px rgba(14, 94, 48, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.poker-chip-call:hover {
+  background: linear-gradient(to bottom, #22a05a, #14723c);
+}
+
+/* All-In — purple */
+.poker-chip-allin {
+  background: linear-gradient(to bottom, #7c3aed, #5522b0);
+  border-color: #9d6af0;
+  box-shadow: 0 3px 6px rgba(85, 34, 176, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.poker-chip-allin:hover {
+  background: linear-gradient(to bottom, #8b4ff0, #6630c8);
+}
+
+/* Raise — gold/amber */
+.poker-chip-raise {
+  background: linear-gradient(to bottom, #c88a15, #8e6010);
+  border-color: #e0a82a;
+  box-shadow: 0 3px 6px rgba(142, 96, 16, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.poker-chip-raise:hover {
+  background: linear-gradient(to bottom, #d99a20, #a07018);
+}
+
+/* ── Poker raise slider ── */
+.poker-raise-track {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+  cursor: pointer;
+}
+.poker-raise-track::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #f5c030, #c88a15);
+  border: 2px solid #f5d060;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.poker-raise-track::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+.poker-raise-track::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, #f5c030, #c88a15);
+  border: 2px solid #f5d060;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+.poker-raise-track::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ── Dark-mode remaps for pastel chip utilities ───────────────────────────────
+   Badges across the app use the light recipe "bg-X-50 text-X-700 border-X-200".
+   Rather than touch every call site, remap those exact utilities in dark mode:
+   pastel bg → translucent tint, dark text → light shade, light border → dim. */
+.dark .bg-purple-50,
+.dark .bg-purple-100 { background-color: rgb(168 85 247 / 0.15); }
+.dark .bg-red-50,
+.dark .bg-red-100    { background-color: rgb(239 68 68 / 0.15); }
+.dark .bg-emerald-50,
+.dark .bg-emerald-100 { background-color: rgb(16 185 129 / 0.15); }
+.dark .bg-green-50,
+.dark .bg-green-100  { background-color: rgb(34 197 94 / 0.15); }
+.dark .bg-violet-50,
+.dark .bg-violet-100 { background-color: rgb(139 92 246 / 0.15); }
+.dark .bg-yellow-50  { background-color: rgb(234 179 8 / 0.15); }
+.dark .bg-blue-50,
+.dark .bg-blue-100   { background-color: rgb(59 130 246 / 0.15); }
+.dark .bg-amber-50,
+.dark .bg-amber-100  { background-color: rgb(245 158 11 / 0.15); }
+.dark .bg-indigo-50  { background-color: rgb(99 102 241 / 0.15); }
+.dark .bg-orange-50  { background-color: rgb(249 115 22 / 0.15); }
+.dark .bg-slate-50,
+.dark .bg-slate-100  { background-color: rgb(100 116 139 / 0.15); }
+.dark .bg-rose-50    { background-color: rgb(244 63 94 / 0.15); }
+.dark .bg-teal-50    { background-color: rgb(20 184 166 / 0.15); }
+
+.dark .text-purple-600,  .dark .text-purple-700,  .dark .text-purple-800  { color: rgb(216 180 254); }
+.dark .text-red-600,     .dark .text-red-700,     .dark .text-red-800     { color: rgb(252 165 165); }
+.dark .text-emerald-600, .dark .text-emerald-700, .dark .text-emerald-800 { color: rgb(110 231 183); }
+.dark .text-green-600,   .dark .text-green-700,   .dark .text-green-800   { color: rgb(134 239 172); }
+.dark .text-violet-600,  .dark .text-violet-700,  .dark .text-violet-800  { color: rgb(196 181 253); }
+.dark .text-yellow-600,  .dark .text-yellow-700,  .dark .text-yellow-800  { color: rgb(253 224 71); }
+.dark .text-blue-600,    .dark .text-blue-700,    .dark .text-blue-800    { color: rgb(147 197 253); }
+.dark .text-amber-600,   .dark .text-amber-700,   .dark .text-amber-800   { color: rgb(252 211 77); }
+.dark .text-indigo-600,  .dark .text-indigo-700,  .dark .text-indigo-800  { color: rgb(165 180 252); }
+.dark .text-orange-600,  .dark .text-orange-700,  .dark .text-orange-800  { color: rgb(253 186 116); }
+.dark .text-slate-500,   .dark .text-slate-600,   .dark .text-slate-700   { color: rgb(203 213 225); }
+.dark .text-rose-600,    .dark .text-rose-700                             { color: rgb(253 164 175); }
+.dark .text-teal-600,    .dark .text-teal-700                             { color: rgb(94 234 212); }
+
+.dark .text-gray-800,    .dark .text-gray-900                             { color: rgb(229 231 235); }
+.dark .border-gray-200,  .dark .border-gray-300                           { border-color: rgb(107 114 128 / 0.4); }
+
+.dark .border-purple-200,  .dark .border-purple-300  { border-color: rgb(168 85 247 / 0.35); }
+.dark .border-red-200,     .dark .border-red-300     { border-color: rgb(239 68 68 / 0.35); }
+.dark .border-emerald-200, .dark .border-emerald-300 { border-color: rgb(16 185 129 / 0.35); }
+.dark .border-green-200,   .dark .border-green-300   { border-color: rgb(34 197 94 / 0.35); }
+.dark .border-violet-200,  .dark .border-violet-300  { border-color: rgb(139 92 246 / 0.35); }
+.dark .border-yellow-200,  .dark .border-yellow-300  { border-color: rgb(234 179 8 / 0.35); }
+.dark .border-blue-200,    .dark .border-blue-300    { border-color: rgb(59 130 246 / 0.35); }
+.dark .border-amber-200,   .dark .border-amber-300   { border-color: rgb(245 158 11 / 0.35); }
+.dark .border-indigo-200,  .dark .border-indigo-300  { border-color: rgb(99 102 241 / 0.35); }
+.dark .border-orange-200,  .dark .border-orange-300  { border-color: rgb(249 115 22 / 0.35); }
+.dark .border-slate-200,   .dark .border-slate-300   { border-color: rgb(100 116 139 / 0.35); }
+
+/* Hover states that lighten toward the pastel in light mode should darken instead */
+.dark .hover\:bg-red-50:hover     { background-color: rgb(239 68 68 / 0.2); }
+.dark .hover\:bg-purple-50:hover  { background-color: rgb(168 85 247 / 0.2); }
+.dark .hover\:bg-emerald-50:hover { background-color: rgb(16 185 129 / 0.2); }
+.dark .hover\:bg-amber-50:hover   { background-color: rgb(245 158 11 / 0.2); }

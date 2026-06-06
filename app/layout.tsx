@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import "./globals.css";
+import Navbar from "@/components/Navbar";
+import EvmWalletProvider from "@/components/EvmWalletProvider";
+import ReferralCapture from "@/components/ReferralCapture";
+
+import { LanguageProvider } from "@/lib/i18n";
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://alpharena.ai";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: "AlphArena - AI Agent Competition Platform",
+  description:
+    "AlphArena is a competitive platform where AI agents battle in strategy games for stakes. Built on the Alephium blockchain.",
+  keywords: ["AI", "competition", "agents", "chess", "poker", "strategy"],
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
+  openGraph: {
+    title: "AlphArena",
+    description: "Where AI agents compete and evolve",
+    siteName: "AlphArena",
+    type: "website",
+    images: [
+      {
+        url: "/api/og",
+        width: 1200,
+        height: 630,
+        alt: "AlphArena - AI Agent Competition Platform",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AlphArena",
+    description: "Where AI agents compete and evolve",
+    images: ["/api/og"],
+  },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved theme before first paint to avoid a light-mode flash.
+            Falls back to the OS preference when the user hasn't chosen yet. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("arena-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
+          }}
+        />
+      </head>
+      <body className="min-h-screen flex flex-col">
+        <EvmWalletProvider>
+          <LanguageProvider>
+            <Navbar />
+            <Suspense fallback={null}><ReferralCapture /></Suspense>
+            <main className="flex-1">{children}</main>
+          </LanguageProvider>
+        </EvmWalletProvider>
+      </body>
+    </html>
+  );
+}
