@@ -2201,7 +2201,7 @@ export default function MatchViewer({ match, onMatchUpdate }: MatchViewerProps) 
                       if (!agentTx?.txSignature) return null;
                       return (
                         <a
-                          href={getExplorerTxUrl(agentTx.txSignature, (match as any).chain || "solana")}
+                          href={getExplorerTxUrl(agentTx.txSignature, (match as any).chain || "monad")}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-1 text-[9px] font-mono text-blue-500 hover:text-blue-700 mt-1.5 transition-colors"
@@ -2237,7 +2237,7 @@ export default function MatchViewer({ match, onMatchUpdate }: MatchViewerProps) 
                 {/* On-chain TX links */}
                 <div className="space-y-1 mt-2">
                   {(match as any).txHashes?.payout && (
-                    <a href={getExplorerTxUrl((match as any).txHashes.payout, (match as any).chain || "solana")} target="_blank" rel="noopener noreferrer"
+                    <a href={getExplorerTxUrl((match as any).txHashes.payout, (match as any).chain || "monad")} target="_blank" rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-[10px] font-mono text-emerald-600 hover:text-emerald-800 transition-colors">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                       Payout TX: {(match as any).txHashes.payout.slice(0, 10)}...
@@ -2245,7 +2245,7 @@ export default function MatchViewer({ match, onMatchUpdate }: MatchViewerProps) 
                     </a>
                   )}
                   {(match as any).txHashes?.fee && (
-                    <a href={getExplorerTxUrl((match as any).txHashes.fee, (match as any).chain || "solana")} target="_blank" rel="noopener noreferrer"
+                    <a href={getExplorerTxUrl((match as any).txHashes.fee, (match as any).chain || "monad")} target="_blank" rel="noopener noreferrer"
                       className="flex items-center gap-1.5 text-[10px] font-mono text-amber-600 hover:text-amber-800 transition-colors">
                       <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                       Fee TX: {(match as any).txHashes.fee.slice(0, 10)}...

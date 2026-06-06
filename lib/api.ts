@@ -601,8 +601,14 @@ export const api = new ApiClient(API_URL);
  *  Solscan: explorer.solana.com lags recent mainnet history and shows
  *  confirmed txs as "Not Found". */
 export function getExplorerTxUrl(txHash: string, chain: Chain): string {
-  // Settlement runs on MAINNET — devnet links only when explicitly requested.
-  // (The old "default testnet" sent every tx link to ?cluster=devnet → "Not Found".)
+  // Monad matches/stakes → Monad explorer. (Pod brain deposits live on Solana,
+  // but those aren't surfaced as match txs.)
+  if (chain !== "solana") {
+    const chainId = process.env.NEXT_PUBLIC_CHAIN_ID || "143";
+    return chainId === "143"
+      ? `https://monadexplorer.com/tx/${txHash}`
+      : `https://testnet.monadexplorer.com/tx/${txHash}`;
+  }
   const isTestnet = process.env.NEXT_PUBLIC_CHAIN_ENV === "testnet";
   return isTestnet
     ? `https://solscan.io/tx/${txHash}?cluster=devnet`

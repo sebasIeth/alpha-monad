@@ -1356,7 +1356,7 @@ function PlayContent() {
               <div className="px-6 py-4 border-b border-arena-border-light/60 bg-arena-bg/30 flex items-center justify-between">
                 <h2 className="text-lg font-display font-semibold text-arena-text">{t.play.balance}</h2>
                 <span className="px-2 py-0.5 text-[10px] font-mono font-medium rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                  Solana
+                  Monad
                 </span>
               </div>
               <div className="p-6">
@@ -1456,7 +1456,7 @@ function PlayContent() {
                   <label className="block text-[10px] text-arena-muted uppercase tracking-widest font-mono font-semibold mb-2">{t.common.chain}</label>
                   <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-purple-500/10 border border-purple-500/25">
                     <img src="/tokens/solana.jpg" alt="SOL" className="w-5 h-5 rounded-full" />
-                    <span className="text-sm font-semibold text-purple-700">Solana</span>
+                    <span className="text-sm font-semibold text-purple-700">Monad</span>
                     <span className="ml-auto w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
                   </div>
                 </div>

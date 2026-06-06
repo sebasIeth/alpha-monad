@@ -1094,7 +1094,7 @@ function DashboardContent() {
                       {claim.matchId.slice(0, 8)}...
                     </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                      Solana
+                      Monad
                     </span>
                   </div>
                   <div className="flex items-center gap-3 mt-1">

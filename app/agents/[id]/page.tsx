@@ -32,7 +32,7 @@ function ChainBadge({ chain, size = "sm" }: { chain?: Chain; size?: "sm" | "md" 
   return (
     <span className={`inline-flex items-center gap-1 font-mono font-medium rounded-full ${sizeClasses} bg-purple-50 text-purple-700 border border-purple-200`}>
       <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
-      Solana
+      Monad
     </span>
   );
 }

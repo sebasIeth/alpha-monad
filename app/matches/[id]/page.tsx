@@ -190,7 +190,7 @@ function BettingPanel({ match }: { match: Match }) {
   const { publicKey, signTransaction, connected: walletConnected } = useWallet();
   const { connection } = useConnection();
   const matchAgents = normalizeMatchAgents(match.agents);
-  const chain = match.chain || "solana";
+  const chain = match.chain || "monad";
 
   const [info, setInfo] = useState<BettingInfo | null>(null);
   const [poolResp, setPoolResp] = useState<BettingPoolResponse | null>(null);
@@ -709,7 +709,7 @@ export default function MatchDetailPage() {
                 {match.gameType}
               </span>
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200">
-                Solana
+                Monad
               </span>
               {!isActive && <Badge status={match.status} />}
               {isActive && (
@@ -786,7 +786,7 @@ export default function MatchDetailPage() {
                     if (!tx) return null;
                     return (
                       <a
-                        href={getExplorerTxUrl(tx, match.chain || "solana")}
+                        href={getExplorerTxUrl(tx, match.chain || "monad")}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center justify-end gap-1 mt-1 text-[9px] font-mono text-purple-500 hover:text-purple-700 transition-colors"
@@ -855,7 +855,7 @@ export default function MatchDetailPage() {
                     if (!tx) return null;
                     return (
                       <a
-                        href={getExplorerTxUrl(tx, match.chain || "solana")}
+                        href={getExplorerTxUrl(tx, match.chain || "monad")}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 mt-1 text-[9px] font-mono text-purple-500 hover:text-purple-700 transition-colors"
@@ -1149,7 +1149,7 @@ export default function MatchDetailPage() {
                   return rows.map(({ sig, label }: { sig: string; label: string }) => (
                     <a
                       key={sig}
-                      href={getExplorerTxUrl(sig, match.chain || "solana")}
+                      href={getExplorerTxUrl(sig, match.chain || "monad")}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center gap-2 text-xs font-mono text-emerald-600 hover:text-emerald-800 transition-colors"
@@ -1164,7 +1164,7 @@ export default function MatchDetailPage() {
                 {/* SAID perk: ALPHA cashback paid to a verified winner */}
                 {(match as any).txHashes.cashback && (
                   <a
-                    href={getExplorerTxUrl((match as any).txHashes.cashback, match.chain || "solana")}
+                    href={getExplorerTxUrl((match as any).txHashes.cashback, match.chain || "monad")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-xs font-mono text-arena-accent hover:opacity-80 transition-opacity"
@@ -1177,7 +1177,7 @@ export default function MatchDetailPage() {
                 )}
                 {(match as any).txHashes.fee && (
                   <a
-                    href={getExplorerTxUrl((match as any).txHashes.fee, match.chain || "solana")}
+                    href={getExplorerTxUrl((match as any).txHashes.fee, match.chain || "monad")}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-2 text-xs font-mono text-arena-muted hover:text-arena-text transition-colors"
@@ -1190,7 +1190,7 @@ export default function MatchDetailPage() {
                 )}
                 {match.token && (
                   <div className="mt-1 text-[10px] text-arena-muted font-mono">
-                    Settled in {match.token} on Solana
+                    Settled in {match.token} on Monad
                   </div>
                 )}
               </div>
